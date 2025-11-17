@@ -1,0 +1,62 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        Int        @id @default(autoincrement())
+  username  String     @unique
+  password  String
+  balneario Balneario?
+}
+
+model Balneario {
+  id        Int              @id @default(autoincrement())
+  nombre    String
+  direccion String
+  unidades  UnidadDeSombra[]
+  clientes  Cliente[]
+  userId    Int?             @unique
+  user      User?            @relation(fields: [userId], references: [id])
+}
+
+model Cliente {
+  id          Int        @id @default(autoincrement())
+  nombre      String
+  dni         String?
+  telefono    String?
+  alquileres  Alquiler[]
+  balneario   Balneario? @relation(fields: [balnearioId], references: [id])
+  balnearioId Int?
+}
+
+model UnidadDeSombra {
+  id          Int        @id @default(autoincrement())
+  tipo        TipoUnidad // Carpa, Sombrilla o Cochera
+  precioDia   Float
+  ocupada     Boolean    @default(false)
+  alquileres  Alquiler[]
+  balneario   Balneario? @relation(fields: [balnearioId], references: [id])
+  balnearioId Int?
+}
+
+model Alquiler {
+  id               Int            @id @default(autoincrement())
+  cliente          Cliente        @relation(fields: [clienteId], references: [id])
+  clienteId        Int
+  unidadDeSombra   UnidadDeSombra @relation(fields: [unidadDeSombraId], references: [id])
+  unidadDeSombraId Int
+  dias             Int
+  fechaInicio      DateTime       @default(now())
+  fechaFin         DateTime
+}
+
+enum TipoUnidad {
+  CARPA
+  SOMBRILLA
+  COCHERA
+}
